@@ -12,11 +12,11 @@ export function setGeminiKey(key) { _geminiKey = key; }
 // ─── Core generation helper ───────────────────────────────────────────────────
 
 async function generate(prompt, useSearch = false) {
-  if (!_geminiKey) throw new Error('Gemini API key not set');
+  if (!_geminiKey) throw new Error('NO_GEMINI_KEY');
 
   const body = {
     contents: [{ parts: [{ text: prompt }] }],
-    generationConfig: { temperature: 0.4, maxOutputTokens: 500 }
+    generationConfig: { temperature: 0.4, maxOutputTokens: 1200 }
   };
 
   if (useSearch) {
@@ -93,7 +93,7 @@ English: [simple answer]
   return generate(prompt, true); // useSearch = true
 }
 
-// ─── Get lesson content from Gemini ──────────────────────────────────────────
+// ─── Get lesson content — Gemini preferred, Groq fallback ────────────────────
 
 export async function getLessonContent(topic, level = 'beginner') {
   const prompt = `Create a short English lesson for a Telugu-speaking beginner learning for workplace use.
@@ -101,26 +101,66 @@ export async function getLessonContent(topic, level = 'beginner') {
 Topic: ${topic}
 Level: ${level}
 
-Return JSON only:
+IMPORTANT: Return ONLY raw JSON. No markdown, no code fences, no explanation. Start with { and end with }.
+
 {
-  "title": "<lesson title in English>",
-  "telugu_title": "<lesson title in Telugu script>",
+  "title": "lesson title in English",
+  "telugu_title": "lesson title in Telugu script",
   "vocabulary": [
-    {"word": "<English>", "telugu": "<Telugu script>", "example": "<sentence>"}
+    {"word": "English word", "telugu": "Telugu script meaning", "example": "simple example sentence"},
+    {"word": "English word", "telugu": "Telugu script meaning", "example": "simple example sentence"},
+    {"word": "English word", "telugu": "Telugu script meaning", "example": "simple example sentence"},
+    {"word": "English word", "telugu": "Telugu script meaning", "example": "simple example sentence"}
   ],
-  "key_phrase": "<most important phrase to remember>",
-  "telugu_key_phrase": "<Telugu translation>",
-  "practice_prompt": "<simple question to practice in English>",
-  "telugu_prompt": "<same question in Telugu>"
+  "key_phrase": "most important phrase to remember",
+  "telugu_key_phrase": "Telugu translation of key phrase",
+  "practice_prompt": "simple question to practice speaking in English",
+  "telugu_prompt": "same question in Telugu script"
+}`;
+
+  return _fetchLessonJSON(prompt);
 }
 
-Include 4-5 vocabulary words. Keep examples very simple (A1 level).`;
+// ─── Internal: try Gemini first, fall back to Groq ────────────────────────────
 
-  const text = await generate(prompt);
+async function _fetchLessonJSON(prompt) {
+  // Try Gemini if key available
+  if (_geminiKey) {
+    try {
+      const text = await generate(prompt);
+      const parsed = _parseJSON(text);
+      if (parsed) return parsed;
+    } catch (e) {
+      if (e.message !== 'NO_GEMINI_KEY') console.warn('Gemini failed, trying Groq:', e.message);
+    }
+  }
+
+  // Fallback: Groq (always available)
+  return _fetchLessonFromGroq(prompt);
+}
+
+async function _fetchLessonFromGroq(prompt) {
+  // Dynamically import groq to avoid circular dep issues
+  const { _groqLessonFetch } = await import('./groq.js');
+  return _groqLessonFetch(prompt);
+}
+
+// ─── JSON parsing helper — strips markdown fences robustly ───────────────────
+
+function _parseJSON(text) {
+  if (!text) return null;
   try {
-    const jsonMatch = text.match(/\{[\s\S]*\}/);
-    return jsonMatch ? JSON.parse(jsonMatch[0]) : null;
-  } catch { return null; }
+    // Strip ```json ... ``` or ``` ... ``` fences
+    let clean = text.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+    // Extract first { ... } block
+    const start = clean.indexOf('{');
+    const end = clean.lastIndexOf('}');
+    if (start === -1 || end === -1) return null;
+    clean = clean.slice(start, end + 1);
+    return JSON.parse(clean);
+  } catch {
+    return null;
+  }
 }
 
 // ─── Grammar correction with Telugu explanation ───────────────────────────────
@@ -145,10 +185,7 @@ Return JSON:
 }`;
 
   const text = await generate(prompt);
-  try {
-    const jsonMatch = text.match(/\{[\s\S]*\}/);
-    return jsonMatch ? JSON.parse(jsonMatch[0]) : null;
-  } catch { return null; }
+  return _parseJSON(text);
 }
 
 // ─── Daily Tip ────────────────────────────────────────────────────────────────
@@ -172,9 +209,16 @@ Return JSON:
   "common_mistake": "<common mistake Telugu speakers make in this area>"
 }`;
 
-  const text = await generate(prompt);
+  if (_geminiKey) {
+    try {
+      const text = await generate(prompt);
+      const parsed = _parseJSON(text);
+      if (parsed) return parsed;
+    } catch {}
+  }
+  // Groq fallback for tip
   try {
-    const jsonMatch = text.match(/\{[\s\S]*\}/);
-    return jsonMatch ? JSON.parse(jsonMatch[0]) : null;
+    const { _groqLessonFetch } = await import('./groq.js');
+    return _groqLessonFetch(prompt);
   } catch { return null; }
 }

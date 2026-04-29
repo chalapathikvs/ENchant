@@ -187,11 +187,8 @@ Format your response as JSON:
 
   if (!response.ok) throw new Error('Pronunciation feedback error');
   const data = await response.json();
-  try {
-    return JSON.parse(data.choices[0].message.content);
-  } catch {
-    return { score: 70, correct: 'Good attempt!', issues: [], tip: 'Keep practicing | Keep practicing', telugu_encouragement: 'చాలా బాగుంది!' };
-  }
+  return _parseGroqJSON(data.choices[0].message.content)
+    || { score: 70, correct: 'Good attempt!', issues: [], tip: 'Keep practicing | Keep practicing', telugu_encouragement: 'చాలా బాగుంది!' };
 }
 
 // ─── Word of the Day ──────────────────────────────────────────────────────────
@@ -202,13 +199,13 @@ export async function getWordOfTheDay(topic = 'work') {
   const prompt = `Generate a "Word of the Day" for a Telugu speaker learning workplace English.
 Topic: ${topic}
 
-Return JSON only:
+Return ONLY raw JSON, no markdown fences:
 {
-  "word": "<English word>",
-  "telugu_meaning": "<Telugu script meaning>",
-  "pronunciation": "<phonetic hint>",
-  "example_sentence": "<simple example>",
-  "telugu_example": "<Telugu translation of example>"
+  "word": "English word",
+  "telugu_meaning": "Telugu script meaning",
+  "pronunciation": "phonetic hint like BAH-goon-na-noo",
+  "example_sentence": "simple example sentence",
+  "telugu_example": "Telugu translation of example"
 }`;
 
   const response = await fetch(`${GROQ_BASE}/chat/completions`, {
@@ -220,7 +217,7 @@ Return JSON only:
     body: JSON.stringify({
       model: 'llama-3.3-70b-versatile',
       messages: [{ role: 'user', content: prompt }],
-      max_tokens: 200,
+      max_tokens: 300,
       temperature: 0.9,
       response_format: { type: 'json_object' }
     })
@@ -228,6 +225,54 @@ Return JSON only:
 
   if (!response.ok) return null;
   const data = await response.json();
-  try { return JSON.parse(data.choices[0].message.content); }
-  catch { return null; }
+  return _parseGroqJSON(data.choices[0].message.content);
+}
+
+// ─── Lesson & JSON fetch via Groq (used as Gemini fallback) ──────────────────
+
+export async function _groqLessonFetch(prompt) {
+  if (!_groqKey) throw new Error('Groq API key not set');
+
+  const response = await fetch(`${GROQ_BASE}/chat/completions`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${_groqKey}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      model: 'llama-3.3-70b-versatile',
+      messages: [
+        {
+          role: 'system',
+          content: 'You are a helpful English teacher assistant. Always respond with valid JSON only. No markdown code fences, no explanation. Start your response with { and end with }.'
+        },
+        { role: 'user', content: prompt }
+      ],
+      max_tokens: 1000,
+      temperature: 0.4,
+      response_format: { type: 'json_object' }
+    })
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}));
+    throw new Error(err.error?.message || `Groq error ${response.status}`);
+  }
+
+  const data = await response.json();
+  return _parseGroqJSON(data.choices[0].message.content);
+}
+
+// ─── Robust JSON parser ───────────────────────────────────────────────────────
+
+function _parseGroqJSON(text) {
+  if (!text) return null;
+  try {
+    // Strip markdown fences if present
+    let clean = text.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+    const start = clean.indexOf('{');
+    const end = clean.lastIndexOf('}');
+    if (start === -1 || end === -1) return null;
+    return JSON.parse(clean.slice(start, end + 1));
+  } catch { return null; }
 }

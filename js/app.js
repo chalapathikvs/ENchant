@@ -59,13 +59,16 @@ window.addEventListener('DOMContentLoaded', async () => {
 
 function registerServiceWorker() {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/enchant/sw.js').catch(() => {});
+    // Use relative path — works with any GitHub Pages repo name
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .then(reg => console.log('[ENchant] SW registered, scope:', reg.scope))
+      .catch(err => console.warn('[ENchant] SW registration failed:', err));
   }
 }
 
 async function loadPhrases() {
   try {
-    const res = await fetch('data/phrases_te_en.json');
+    const res = await fetch('./data/phrases_te_en.json');
     appState.phrasesData = await res.json();
   } catch { appState.phrasesData = { categories: [] }; }
 }
@@ -547,7 +550,7 @@ async function openLesson(lesson) {
 
   try {
     const content = await getLessonContent(lesson.title, 'beginner');
-    if (!content) throw new Error('No content');
+    if (!content) throw new Error('Empty response from AI');
 
     const vocabHTML = (content.vocabulary || []).map(v => `
       <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
@@ -592,9 +595,19 @@ async function openLesson(lesson) {
         ✅ Mark Complete (+${lesson.xp} XP)
       </button>
     `;
-  } catch {
-    card.innerHTML = `<div style="text-align:center;padding:20px;color:var(--accent-rose);">Could not load lesson. Check your API connection.</div>`;
+  } catch (err) {
+    console.error('Lesson load error:', err);
+    card.innerHTML = `
+      <div style="text-align:center;padding:20px;">
+        <div style="font-size:2rem;margin-bottom:12px;">⚠️</div>
+        <div style="color:var(--accent-rose);font-weight:700;margin-bottom:8px;">Could not load lesson</div>
+        <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:16px;">${escHtml(err.message)}</div>
+        <div class="telugu-sm" style="margin-bottom:16px;">మీ Groq API కీ సరిగ్గా ఉందో చూసుకోండి</div>
+        <button onclick="openLesson(window._lastLesson)" class="btn btn-primary" style="margin-bottom:8px;width:100%;">🔄 Try Again</button>
+        <button onclick="closeLessonPanel()" class="btn btn-ghost" style="width:100%;">← Back</button>
+      </div>`;
   }
+  window._lastLesson = lesson;
 }
 
 window.practiceInChat = function(prompt) {
