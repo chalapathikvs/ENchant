@@ -1,34 +1,39 @@
-# Gradle files
-.gradle/
-build/
+# ENchant .gitignore
 
-# Local configuration file (sdk path, etc)
-local.properties
+# Never commit these
+.env
+*.env.local
+api-keys.txt
+secrets.txt
 
-# Log/OS Files
-*.log
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
 
-# Android Studio generated files and folders
-captures/
-.externalNativeBuild/
-.cxx/
-*.aab
-*.apk
-output-metadata.json
-
-# IntelliJ
-*.iml
+# Editor files
+.vscode/settings.json
 .idea/
-misc.xml
-deploymentTargetDropDown.xml
-render.experimental.xml
+*.swp
+*.swo
 
-# Keystore files
-*.jks
-*.keystore
+# Logs
+*.log
+npm-debug.log*
 
-# Google Services (e.g. APIs or Firebase)
-google-services.json
+# Node (if used for tooling)
+node_modules/
+package-lock.json
 
-# Android Profiling
-*.hprof
+# Python (if used for scripts)
+__pycache__/
+*.pyc
+*.pyo
+
+# Backup files created by ENchant users
+# (these are personal encrypted exports — not for git)
+*.enchant
+
+# Temp
+.tmp/
+temp/
