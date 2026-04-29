@@ -7,7 +7,7 @@ import {
   initStorage, isStorageSetup, markStorageSetup, verifyPin,
   saveAvatar, getAvatar, saveApiKeys, getApiKeys,
   saveProgress, getProgress, saveConversation, getConversation,
-  exportBackup
+  exportBackup, lockStorage
 } from './storage.js';
 
 import { setGroqKey, streamChat, transcribeAudio, getPronunciationFeedback, getWordOfTheDay } from './groq.js';
@@ -238,6 +238,34 @@ window.unlockApp = async function() {
 async function launchApp() {
   showPage('app');
   initPinInputs('unlock-pin-inputs', () => {});
+
+  // ── Win 3: Daily streak XP bonus ─────────────────────────────────────────────
+  // updateStreak already ran during unlock/setup — check if today is a new day
+  const today = new Date().toDateString();
+  const alreadyAwardedToday = appState.progress._streakXpDate === today;
+  if (!alreadyAwardedToday && (appState.progress.streak || 0) >= 1) {
+    appState.progress = addXP(appState.progress, 'daily_streak');
+    appState.progress._streakXpDate = today;
+    await saveProgress(appState.progress);
+    // Show streak toast after a short delay so it doesn't clash with page load
+    setTimeout(() => {
+      const streak = appState.progress.streak;
+      const msg = streak >= 7  ? `🔥 ${streak} day streak! Amazing! +30 XP` :
+                  streak >= 3  ? `⚡ ${streak} day streak! Keep it up! +30 XP` :
+                                 `✨ Welcome back! Streak bonus +30 XP`;
+      showToast('🎯', msg, 'success');
+    }, 1500);
+  }
+
+  // ── Win 4: Lock storage when app goes to background ──────────────────────────
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      lockStorage();
+    }
+  });
+  // Also lock on page hide (PWA home-button press on Android)
+  window.addEventListener('pagehide', () => lockStorage());
+
   navigateTo('home');
 }
 
@@ -316,6 +344,60 @@ async function loadDailyTip() {
     document.getElementById('daily-tip-english').textContent = 'Practice speaking English for at least 5 minutes every day!';
   }
 }
+
+// ── Win 2: Ask Priya Anything ─────────────────────────────────────────────────
+let _lastAskQuestion = '';
+
+window.askPriya = async function() {
+  const input = document.getElementById('ask-priya-input');
+  const question = input.value.trim();
+  if (!question) return;
+  _lastAskQuestion = question;
+
+  const answerPanel = document.getElementById('ask-priya-answer');
+  const loadingEl   = document.getElementById('ask-priya-loading');
+  const resultEl    = document.getElementById('ask-priya-result');
+  const practiceBtn = document.getElementById('ask-priya-practice-btn');
+
+  // Show loading state
+  answerPanel.classList.remove('hidden');
+  answerPanel.style.display = 'block';
+  loadingEl.style.display   = 'flex';
+  loadingEl.classList.remove('hidden');
+  resultEl.textContent = '';
+  practiceBtn.classList.add('hidden');
+
+  try {
+    const answer = await askWithWebSearch(question);
+    loadingEl.style.display = 'none';
+
+    // Render with simple English/Telugu split formatting
+    resultEl.innerHTML = answer
+      .replace(/^English:\s*/im, '<strong style="color:var(--text-primary)">📘 English:</strong> ')
+      .replace(/\nతెలుగు:\s*/m, '<br><br><strong style="color:var(--text-telugu);font-family:var(--font-telugu)">🇮🇳 తెలుగు:</strong> ')
+      .replace(/\n/g, '<br>');
+
+    practiceBtn.classList.remove('hidden');
+
+    // Award XP for curiosity
+    appState.progress = addXP(appState.progress, 'conversation_turn');
+    await saveProgress(appState.progress);
+    updateHeaderStats();
+
+  } catch (err) {
+    loadingEl.style.display = 'none';
+    resultEl.textContent = `Could not get answer: ${err.message}`;
+  }
+};
+
+window.practiceAskInChat = function() {
+  if (!_lastAskQuestion) return;
+  navigateTo('conversation');
+  setTimeout(() => {
+    document.getElementById('chat-input').value = _lastAskQuestion;
+    sendMessage();
+  }, 300);
+};
 
 // ─── CONVERSATION PAGE ──────────────────────────────────────────────────────────
 function initConversationPage() {
@@ -435,11 +517,54 @@ window.sendMessage = async function() {
     newBadges.forEach(b => b && showBadgeToast(b));
     updateHeaderStats();
 
+    // ── Win 1: Grammar correction (async, non-blocking) ──────────────────────
+    // Only check English sentences of 4+ words, don't check Telugu-heavy input
+    const isEnglishEnough = (text.match(/[a-zA-Z]+/g) || []).length >= 4;
+    if (isEnglishEnough) {
+      correctGrammar(text).then(result => {
+        if (result && result.has_error) {
+          showGrammarFeedback(result);
+        }
+      }).catch(() => {}); // silent fail — grammar check is best-effort
+    }
+
   } catch (err) {
     hideTypingIndicator();
     showToast('⚠️', `Error: ${err.message}. Check your API key.`, 'error');
   }
 };
+
+// ── Grammar feedback bubble ───────────────────────────────────────────────────
+function showGrammarFeedback(result) {
+  const container = document.getElementById('chat-messages');
+  if (!container) return;
+
+  const div = document.createElement('div');
+  div.style.cssText = `
+    align-self: center;
+    background: rgba(255,159,67,0.08);
+    border: 1px solid rgba(255,159,67,0.3);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin: 0 16px;
+    font-size: 0.82rem;
+    animation: bubbleIn 0.25s ease;
+    max-width: 90%;
+  `;
+  div.innerHTML = `
+    <div style="color:var(--accent-saffron);font-weight:700;margin-bottom:4px;">✏️ Grammar Tip</div>
+    <div style="margin-bottom:4px;">
+      <span style="color:var(--text-muted);">Try: </span>
+      <span style="font-weight:600;color:var(--text-primary);">${escHtml(result.corrected)}</span>
+    </div>
+    <div class="telugu" style="font-size:0.8rem;color:var(--text-telugu);">${escHtml(result.telugu_explanation || '')}</div>
+  `;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+
+  // Auto-remove after 12 seconds
+  setTimeout(() => div.remove(), 12000);
+}
 
 window.setMode = function(mode) {
   appState.chatMode = mode;
