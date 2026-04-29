@@ -1,0 +1,81 @@
+{
+  "categories": [
+    {
+      "id": "greetings",
+      "label": "Greetings",
+      "icon": "👋",
+      "telugu_label": "శుభాకాంక్షలు",
+      "phrases": [
+        { "id": "g1", "telugu": "నమస్కారం", "transliteration": "Namaskaram", "english": "Hello / Greetings", "audio_hint": "nah-mas-KAR-am" },
+        { "id": "g2", "telugu": "శుభోదయం", "transliteration": "Shubhodayam", "english": "Good morning", "audio_hint": "shoo-bho-DAY-am" },
+        { "id": "g3", "telugu": "మీరు ఎలా ఉన్నారు?", "transliteration": "Meeru elaa unnaru?", "english": "How are you?", "audio_hint": "MEE-roo EH-la OON-na-roo" },
+        { "id": "g4", "telugu": "నేను బాగున్నాను", "transliteration": "Nenu bagunnanu", "english": "I am fine", "audio_hint": "NAY-noo BAH-goon-na-noo" },
+        { "id": "g5", "telugu": "మీ పేరు ఏమిటి?", "transliteration": "Mee pEru emiti?", "english": "What is your name?", "audio_hint": "MEE PAY-roo EH-mi-ti" },
+        { "id": "g6", "telugu": "నా పేరు...", "transliteration": "Na peru...", "english": "My name is...", "audio_hint": "NAH PAY-roo" },
+        { "id": "g7", "telugu": "సంతోషంగా కలిశాను", "transliteration": "Santoshamga kalishanu", "english": "Nice to meet you", "audio_hint": "san-TOE-sham-ga ka-li-SHA-noo" },
+        { "id": "g8", "telugu": "వెళ్ళొస్తాను", "transliteration": "Vellostanu", "english": "Goodbye", "audio_hint": "VEL-os-ta-noo" }
+      ]
+    },
+    {
+      "id": "office",
+      "label": "Office & Work",
+      "icon": "💼",
+      "telugu_label": "కార్యాలయం",
+      "phrases": [
+        { "id": "o1", "telugu": "నేను సమయానికి వస్తాను", "transliteration": "Nenu samayaniki vastanu", "english": "I will come on time", "audio_hint": "NAY-noo sa-MA-ya-ni-ki VAS-ta-noo" },
+        { "id": "o2", "telugu": "సమావేశం ఎప్పుడు?", "transliteration": "Saavesham eppudu?", "english": "When is the meeting?", "audio_hint": "sa-MA-VAY-sham EP-poo-doo" },
+        { "id": "o3", "telugu": "నేను అర్థం చేసుకున్నాను", "transliteration": "Nenu artham chesukunanu", "english": "I understand", "audio_hint": "NAY-noo AR-tham CHAY-soo-koo-na-noo" },
+        { "id": "o4", "telugu": "దయచేసి మళ్ళీ చెప్పండి", "transliteration": "Dayachesi malli cheppandi", "english": "Please repeat that", "audio_hint": "DA-ya-CHAY-si MAL-lee CHEP-pan-di" },
+        { "id": "o5", "telugu": "నాకు సహాయం కావాలి", "transliteration": "Naku sahayam kavali", "english": "I need help", "audio_hint": "NA-koo sa-HA-yam KA-va-li" },
+        { "id": "o6", "telugu": "ధన్యవాదాలు", "transliteration": "Dhanyavadalu", "english": "Thank you", "audio_hint": "DAN-ya-VA-da-loo" },
+        { "id": "o7", "telugu": "క్షమించండి", "transliteration": "Kshaminchandhi", "english": "I am sorry / Excuse me", "audio_hint": "ksha-MIN-chan-di" },
+        { "id": "o8", "telugu": "ఇది ఎప్పటికి కావాలి?", "transliteration": "Idi eppatiki kavali?", "english": "When is this needed by?", "audio_hint": "I-di EP-pa-ti-ki KA-va-li" },
+        { "id": "o9", "telugu": "నేను ఇమెయిల్ పంపుతాను", "transliteration": "Nenu email pamputhanu", "english": "I will send an email", "audio_hint": "NAY-noo EE-mail PAN-poo-ta-noo" },
+        { "id": "o10", "telugu": "మీరు అందుబాటులో ఉన్నారా?", "transliteration": "Meeru andubatulo unnara?", "english": "Are you available?", "audio_hint": "MEE-roo AN-doo-BA-too-lo OON-na-ra" }
+      ]
+    },
+    {
+      "id": "interview",
+      "label": "Job Interview",
+      "icon": "🤝",
+      "telugu_label": "ఉద్యోగ ఇంటర్వ్యూ",
+      "phrases": [
+        { "id": "i1", "telugu": "నేను చాలా కష్టపడతాను", "transliteration": "Nenu chala kashtapadatanu", "english": "I work very hard", "audio_hint": "NAY-noo CHA-la KASH-ta-pa-da-ta-noo" },
+        { "id": "i2", "telugu": "నా అనుభవం ఏమిటంటే", "transliteration": "Na anubhavam emitante", "english": "My experience is...", "audio_hint": "NAH a-NOO-bha-vam EH-mi-tan-tay" },
+        { "id": "i3", "telugu": "నేను టీమ్‌లో పని చేయగలను", "transliteration": "Nenu team-lo pani cheyagalanu", "english": "I can work in a team", "audio_hint": "NAY-noo TEAM-lo PA-ni CHAY-ya-ga-la-noo" },
+        { "id": "i4", "telugu": "నా బలాలు ఏమిటంటే", "transliteration": "Na balaalu emitante", "english": "My strengths are...", "audio_hint": "NAH ba-LAA-loo EH-mi-tan-tay" },
+        { "id": "i5", "telugu": "నేను నేర్చుకోవడానికి సిద్ధంగా ఉన్నాను", "transliteration": "Nenu nerchukovadaniki siddhanga unnanu", "english": "I am ready to learn", "audio_hint": "NAY-noo NIER-choo-KO-va-da-ni-ki SID-dhan-ga OON-na-noo" },
+        { "id": "i6", "telugu": "జీతం గురించి మాట్లాడవచ్చా?", "transliteration": "Jeetam gurinchi matladavachcha?", "english": "Can we discuss the salary?", "audio_hint": "JEE-tam GOO-rin-chi MAT-la-da-VAC-cha" }
+      ]
+    },
+    {
+      "id": "daily",
+      "label": "Daily Life",
+      "icon": "🏠",
+      "telugu_label": "రోజువారీ జీవితం",
+      "phrases": [
+        { "id": "d1", "telugu": "ఇది ఎంత?", "transliteration": "Idi enta?", "english": "How much is this?", "audio_hint": "I-di EN-ta" },
+        { "id": "d2", "telugu": "దారి చూపించగలరా?", "transliteration": "Daari choopinchagaraa?", "english": "Can you show me the way?", "audio_hint": "DAA-ri CHOO-pin-cha-ga-raa" },
+        { "id": "d3", "telugu": "ఆసుపత్రి ఎక్కడ ఉంది?", "transliteration": "Asupatri ekkada undi?", "english": "Where is the hospital?", "audio_hint": "AA-soo-PAT-ri EK-ka-da OON-di" },
+        { "id": "d4", "telugu": "నాకు అర్థం కాలేదు", "transliteration": "Naaku artham kaledu", "english": "I don't understand", "audio_hint": "NAA-koo AR-tham KA-lay-doo" },
+        { "id": "d5", "telugu": "మీరు ఇంగ్లీష్ మాట్లాడతారా?", "transliteration": "Meeru English matladatara?", "english": "Do you speak English?", "audio_hint": "MEE-roo ING-leesh MAT-la-DA-ta-ra" },
+        { "id": "d6", "telugu": "నాకు ఆకలిగా ఉంది", "transliteration": "Naaku aakaliga undi", "english": "I am hungry", "audio_hint": "NAA-koo AA-ka-li-ga OON-di" },
+        { "id": "d7", "telugu": "బాత్రూమ్ ఎక్కడ ఉంది?", "transliteration": "Bathroom ekkada undi?", "english": "Where is the bathroom?", "audio_hint": "BATH-room EK-ka-da OON-di" },
+        { "id": "d8", "telugu": "నేను డాక్టర్‌ని కలవాలి", "transliteration": "Nenu doctor-ni kalavali", "english": "I need to see a doctor", "audio_hint": "NAY-noo DOC-tor-ni KA-la-va-li" }
+      ]
+    },
+    {
+      "id": "phone",
+      "label": "Phone Calls",
+      "icon": "📞",
+      "telugu_label": "ఫోన్ కాల్స్",
+      "phrases": [
+        { "id": "p1", "telugu": "హలో, నేను... మాట్లాడుతున్నాను", "transliteration": "Hello, nenu... matladutunnanu", "english": "Hello, this is... speaking", "audio_hint": "HEL-lo NAY-noo MAT-la-DOO-toon-na-noo" },
+        { "id": "p2", "telugu": "వారు అందుబాటులో లేరు", "transliteration": "Vaaru andubatulo leeru", "english": "They are not available", "audio_hint": "VAA-roo AN-doo-BA-too-lo LAY-roo" },
+        { "id": "p3", "telugu": "సందేశం ఇవ్వనా?", "transliteration": "Sandesham ivvana?", "english": "Can I leave a message?", "audio_hint": "san-DAY-sham IV-va-na" },
+        { "id": "p4", "telugu": "కాస్త నెమ్మదిగా మాట్లాడండి", "transliteration": "Kaasta nemmadiga matladandi", "english": "Please speak slowly", "audio_hint": "KAAS-ta NEM-ma-di-ga MAT-la-DAN-di" },
+        { "id": "p5", "telugu": "నేను తర్వాత కాల్ చేస్తాను", "transliteration": "Nenu tarvata call chestanu", "english": "I will call back later", "audio_hint": "NAY-noo TAR-va-ta CALL CHAY-sta-noo" }
+      ]
+    }
+  ]
+}

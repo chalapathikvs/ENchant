@@ -1,0 +1,37 @@
+{
+  "name": "ENchant - English Learning",
+  "short_name": "ENchant",
+  "description": "Learn English through Telugu with your personal AI companion",
+  "start_url": "/enchant/",
+  "scope": "/enchant/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f0f1a",
+  "theme_color": "#6c63ff",
+  "categories": ["education", "productivity"],
+  "lang": "te",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Practice Now",
+      "short_name": "Practice",
+      "description": "Start a conversation with Priya",
+      "url": "/enchant/#conversation",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#6c63ff" />
+  <meta name="description" content="ENchant - Learn English through Telugu with your AI companion Priya" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ENchant" />
+  <title>ENchant — English Learning</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/app.css" />
+  <link rel="icon" href="icons/icon-192.png" />
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ═══════════════════════════════════════════════
+       SETUP PAGE (first run)
+  ═══════════════════════════════════════════════ -->
+  <div id="page-setup" class="page active">
+    <div class="setup-hero">
+      <span class="setup-emoji">✨</span>
+      <div class="setup-title">ENchant</div>
+      <div class="setup-subtitle">మీ ఇంగ్లీష్ నేర్చుకోవడం ప్రారంభించండి</div>
+      <p class="text-sm text-muted mt-8">Start your English journey today</p>
+    </div>
+
+    <!-- Step indicator -->
+    <div style="display:flex;gap:8px;justify-content:center;padding:0 20px 20px;">
+      <div class="step-dot active" id="dot-1" style="width:32px;height:6px;border-radius:3px;background:var(--accent-violet);transition:all 0.3s;"></div>
+      <div class="step-dot" id="dot-2" style="width:8px;height:6px;border-radius:3px;background:var(--bg-elevated);transition:all 0.3s;"></div>
+      <div class="step-dot" id="dot-3" style="width:8px;height:6px;border-radius:3px;background:var(--bg-elevated);transition:all 0.3s;"></div>
+    </div>
+
+    <!-- STEP 1: PIN -->
+    <div id="setup-step-1" class="setup-step">
+      <div class="step-label">Step 1 of 3 — Security PIN</div>
+      <div class="card">
+        <div style="text-align:center;margin-bottom:20px;">
+          <div style="font-size:1.5rem;margin-bottom:4px;">🔒</div>
+          <div style="font-weight:700;font-size:1.1rem;">Create your PIN</div>
+          <div class="telugu-sm" style="margin-top:4px;">మీ రహస్య నంబర్ సెట్ చేయండి</div>
+          <p class="text-sm text-muted mt-8">Your photo, keys & data stay encrypted on your phone</p>
+        </div>
+        <div class="pin-row" id="pin-inputs-1">
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" data-idx="0" />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" data-idx="1" />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" data-idx="2" />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" data-idx="3" />
+        </div>
+        <div style="margin-top:16px;margin-bottom:8px;font-weight:600;text-align:center;font-size:0.9rem;color:var(--text-secondary);">Confirm PIN</div>
+        <div class="pin-row" id="pin-inputs-2">
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" data-idx="0" />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" data-idx="1" />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" data-idx="2" />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" data-idx="3" />
+        </div>
+        <div id="pin-error" class="hidden" style="color:var(--accent-rose);text-align:center;font-size:0.85rem;margin-top:8px;"></div>
+        <button class="btn btn-primary btn-full mt-16" onclick="setupNextStep(1)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: Avatar Upload -->
+    <div id="setup-step-2" class="setup-step hidden">
+      <div class="step-label">Step 2 of 3 — Your Avatar</div>
+      <div class="card">
+        <div style="text-align:center;margin-bottom:16px;">
+          <div style="font-size:1.5rem;margin-bottom:4px;">📸</div>
+          <div style="font-weight:700;font-size:1.1rem;">Add a photo for Priya</div>
+          <div class="telugu-sm" style="margin-top:4px;">మీ ఫోటో అప్‌లోడ్ చేయండి</div>
+          <p class="text-sm text-muted mt-8">Stored encrypted on your phone only. Never uploaded anywhere.</p>
+        </div>
+        <div class="photo-upload-area" onclick="document.getElementById('avatar-file-input').click()">
+          <img id="avatar-preview" class="hidden photo-preview" alt="Avatar preview" />
+          <div id="upload-placeholder">
+            <div style="font-size:3rem;margin-bottom:8px;">🤳</div>
+            <div style="font-weight:600;">Tap to choose photo</div>
+            <div class="telugu-sm">ఫోటో ఎంచుకోండి</div>
+          </div>
+        </div>
+        <input type="file" id="avatar-file-input" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+        <div class="flex gap-12 mt-16">
+          <button class="btn btn-ghost" style="flex:1" onclick="setupNextStep(-1)">← Back</button>
+          <button class="btn btn-primary" style="flex:2" onclick="setupNextStep(2)">Continue →</button>
+        </div>
+        <button class="btn btn-ghost btn-full mt-8" onclick="skipAvatar()">Skip for now</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: API Keys -->
+    <div id="setup-step-3" class="setup-step hidden">
+      <div class="step-label">Step 3 of 3 — AI Keys</div>
+      <div class="card">
+        <div style="text-align:center;margin-bottom:16px;">
+          <div style="font-size:1.5rem;margin-bottom:4px;">🔑</div>
+          <div style="font-weight:700;font-size:1.1rem;">Connect AI Engines</div>
+          <div class="telugu-sm" style="margin-top:4px;">AI కీలు నమోదు చేయండి</div>
+          <p class="text-sm text-muted mt-8">Keys are encrypted and stored only on your phone.</p>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="font-size:0.85rem;font-weight:600;display:block;margin-bottom:6px;">
+            🟣 Groq API Key <span style="color:var(--accent-rose)">*</span>
+          </label>
+          <input type="password" id="groq-key-input" class="input" placeholder="gsk_..." autocomplete="off" />
+          <a href="https://console.groq.com/keys" target="_blank" style="font-size:0.75rem;color:var(--accent-violet);display:block;margin-top:4px;">Get free Groq key →</a>
+        </div>
+        <div style="margin-bottom:16px;">
+          <label style="font-size:0.85rem;font-weight:600;display:block;margin-bottom:6px;">
+            🔵 Gemini API Key <span style="color:var(--text-muted)">(optional)</span>
+          </label>
+          <input type="password" id="gemini-key-input" class="input" placeholder="AIza..." autocomplete="off" />
+          <a href="https://aistudio.google.com/apikey" target="_blank" style="font-size:0.75rem;color:var(--accent-violet);display:block;margin-top:4px;">Get free Gemini key →</a>
+        </div>
+        <div id="key-error" class="hidden" style="color:var(--accent-rose);font-size:0.85rem;margin-bottom:12px;"></div>
+        <div class="flex gap-12">
+          <button class="btn btn-ghost" style="flex:1" onclick="setupNextStep(-1)">← Back</button>
+          <button class="btn btn-primary" style="flex:2" onclick="finishSetup()">Let's Start! 🚀</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       UNLOCK PAGE (returning user)
+  ═══════════════════════════════════════════════ -->
+  <div id="page-unlock" class="page">
+    <div class="setup-hero">
+      <span class="setup-emoji">🔐</span>
+      <div class="setup-title">ENchant</div>
+      <div class="setup-subtitle">మీ PIN నమోదు చేయండి</div>
+      <p class="text-sm text-muted mt-8">Enter your PIN to continue</p>
+    </div>
+    <div class="setup-step">
+      <div class="card">
+        <div class="pin-row" id="unlock-pin-inputs">
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" data-idx="0" />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" data-idx="1" />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" data-idx="2" />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" data-idx="3" />
+        </div>
+        <div id="unlock-error" class="hidden" style="color:var(--accent-rose);text-align:center;font-size:0.85rem;margin-top:10px;"></div>
+        <button class="btn btn-primary btn-full mt-16" onclick="unlockApp()">Unlock 🔓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MAIN APP (after unlock)
+  ═══════════════════════════════════════════════ -->
+  <div id="page-app" class="page">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-logo">ENchant ✨</div>
+      <div class="header-right">
+        <div class="streak-display" id="header-streak">🔥 0</div>
+        <div class="xp-chip" id="header-xp">⚡ 0 XP</div>
+      </div>
+    </header>
+
+    <!-- Sub-pages inside main app -->
+    <div id="subpage-home" class="subpage">
+
+      <!-- Hero welcome -->
+      <div class="home-hero">
+        <div class="flex items-center justify-between">
+          <div>
+            <div style="font-size:0.85rem;color:var(--text-muted);">Welcome back!</div>
+            <div style="font-family:var(--font-display);font-size:1.5rem;font-weight:800;" id="home-greeting">నమస్కారం! 👋</div>
+            <div id="home-encouragement" class="text-sm" style="color:var(--text-secondary);margin-top:2px;">Let's practice today!</div>
+          </div>
+          <canvas id="home-avatar" class="avatar-canvas" width="72" height="72" style="border-radius:50%;border:2px solid var(--accent-violet);cursor:pointer;" onclick="navigateTo('conversation')"></canvas>
+        </div>
+
+        <!-- Level progress -->
+        <div style="margin-top:16px;">
+          <div class="flex justify-between text-sm" style="margin-bottom:6px;">
+            <span id="home-level-name" style="font-weight:600;color:var(--accent-violet);">Beginner</span>
+            <span id="home-level-xp" class="text-muted">0 / 200 XP</span>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="home-level-bar" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Word of the Day -->
+      <div class="section-header">
+        <div>
+          <div class="section-title">Word of the Day</div>
+          <div class="section-sub">నేటి పదం</div>
+        </div>
+        <button class="btn-icon" style="font-size:1rem;" onclick="refreshWordOfDay()" title="New word">🔄</button>
+      </div>
+      <div class="word-of-day" id="word-of-day-card">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="word-english" id="wod-word">Loading...</div>
+          <button class="btn-icon" style="width:32px;height:32px;font-size:0.9rem;" onclick="speakWordOfDay()">🔊</button>
+        </div>
+        <div class="word-telugu telugu" id="wod-telugu"></div>
+        <div class="word-example" id="wod-example"></div>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="section-header">
+        <div>
+          <div class="section-title">Quick Practice</div>
+          <div class="section-sub">త్వరిత అభ్యాసం</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px 8px;">
+        <button class="card" style="text-align:left;cursor:pointer;border:none;" onclick="navigateTo('conversation')">
+          <div style="font-size:2rem;margin-bottom:8px;">💬</div>
+          <div style="font-weight:700;">Talk to Priya</div>
+          <div class="telugu-sm">ప్రియతో మాట్లాడు</div>
+        </button>
+        <button class="card" style="text-align:left;cursor:pointer;border:none;" onclick="navigateTo('pronunciation')">
+          <div style="font-size:2rem;margin-bottom:8px;">🎤</div>
+          <div style="font-weight:700;">Pronunciation</div>
+          <div class="telugu-sm">ఉచ్చారణ నేర్చుకో</div>
+        </button>
+        <button class="card" style="text-align:left;cursor:pointer;border:none;" onclick="navigateTo('lessons')">
+          <div style="font-size:2rem;margin-bottom:8px;">📚</div>
+          <div style="font-weight:700;">Lessons</div>
+          <div class="telugu-sm">పాఠాలు</div>
+        </button>
+        <button class="card" style="text-align:left;cursor:pointer;border:none;" onclick="navigateTo('phrasebook')">
+          <div style="font-size:2rem;margin-bottom:8px;">📖</div>
+          <div style="font-weight:700;">Phrasebook</div>
+          <div class="telugu-sm">పదబంధాలు</div>
+        </button>
+      </div>
+
+      <!-- Daily tip -->
+      <div style="padding:0 16px 16px;">
+        <div class="card" style="border-left:4px solid var(--accent-teal);">
+          <div style="font-size:0.75rem;font-weight:700;color:var(--accent-teal);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">💡 Daily Tip</div>
+          <div id="daily-tip-english" style="font-size:0.9rem;font-weight:500;">Loading tip...</div>
+          <div id="daily-tip-telugu" class="telugu text-sm mt-8"></div>
+        </div>
+      </div>
+    </div><!-- /subpage-home -->
+
+    <!-- ─── CONVERSATION PAGE ─────────────────────── -->
+    <div id="subpage-conversation" class="subpage hidden" style="display:flex;flex-direction:column;height:calc(100dvh - var(--header-height) - var(--nav-height));">
+
+      <!-- Avatar + controls -->
+      <div style="padding:16px 20px 12px;background:var(--bg-card);border-bottom:1px solid var(--border);">
+        <div class="flex items-center gap-16">
+          <div class="avatar-wrapper">
+            <canvas id="conv-avatar" class="avatar-canvas" width="80" height="80"></canvas>
+            <div class="avatar-name">ప్రియ (Priya)</div>
+          </div>
+          <div style="flex:1;">
+            <!-- Language mode toggle -->
+            <div style="font-size:0.7rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Language Mode</div>
+            <div class="mode-toggle">
+              <button class="mode-btn" data-mode="telugu" onclick="setMode('telugu')">తెలుగు</button>
+              <button class="mode-btn active" data-mode="bridge" onclick="setMode('bridge')">Bridge</button>
+              <button class="mode-btn" data-mode="english" onclick="setMode('english')">English</button>
+            </div>
+            <!-- Topic selector -->
+            <div style="font-size:0.7rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-top:10px;margin-bottom:6px;">Topic</div>
+            <select id="topic-select" class="input" style="padding:8px 12px;font-size:0.85rem;" onchange="setTopic(this.value)">
+              <option value="general">🗣️ General Chat</option>
+              <option value="office">💼 Office English</option>
+              <option value="interview">🤝 Job Interview</option>
+              <option value="daily">🏠 Daily Life</option>
+              <option value="greetings">👋 Greetings</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat messages -->
+      <div id="chat-messages" class="chat-messages" style="flex:1;overflow-y:auto;"></div>
+
+      <!-- Input area -->
+      <div style="padding:12px 16px;background:var(--bg-card);border-top:1px solid var(--border);">
+        <div class="flex items-center gap-12">
+          <button class="btn-icon" onclick="toggleHelpTelugu()" title="Help in Telugu" style="flex-shrink:0;">
+            🇮🇳
+          </button>
+          <div style="flex:1;position:relative;">
+            <input type="text" id="chat-input" class="input" placeholder="Type or tap mic to speak..." style="padding-right:48px;" onkeydown="if(event.key==='Enter')sendMessage()" />
+          </div>
+          <button class="mic-btn" id="mic-btn" onclick="toggleRecording()" style="width:52px;height:52px;font-size:1.3rem;">🎤</button>
+          <button class="btn-icon" onclick="sendMessage()" style="background:var(--accent-violet);border-color:var(--accent-violet);color:white;flex-shrink:0;">➤</button>
+        </div>
+        <div id="recording-status" class="hidden text-sm text-muted" style="text-align:center;margin-top:6px;">🔴 Listening... tap mic to stop</div>
+        <div id="translate-status" class="hidden text-sm" style="text-align:center;margin-top:6px;color:var(--accent-saffron);font-family:var(--font-telugu);"></div>
+      </div>
+    </div><!-- /subpage-conversation -->
+
+    <!-- ─── LESSONS PAGE ──────────────────────────── -->
+    <div id="subpage-lessons" class="subpage hidden">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Lessons</div>
+          <div class="section-sub">పాఠాలు నేర్చుకోండి</div>
+        </div>
+      </div>
+
+      <!-- Lesson list -->
+      <div style="padding:0 16px;display:flex;flex-direction:column;gap:10px;" id="lessons-list">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Active lesson panel (hidden by default) -->
+      <div id="lesson-panel" class="hidden" style="padding:16px;">
+        <button onclick="closeLessonPanel()" style="background:none;border:none;color:var(--accent-violet);font-size:0.9rem;cursor:pointer;margin-bottom:12px;">← Back to lessons</button>
+        <div class="card card-elevated" id="lesson-content-card">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div><!-- /subpage-lessons -->
+
+    <!-- ─── PRONUNCIATION PAGE ────────────────────── -->
+    <div id="subpage-pronunciation" class="subpage hidden">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Pronunciation</div>
+          <div class="section-sub">ఉచ్చారణ నేర్చుకోండి</div>
+        </div>
+      </div>
+
+      <!-- Target phrase display -->
+      <div class="card card-elevated" style="margin:0 16px;text-align:center;">
+        <div style="font-size:0.75rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">Say this phrase</div>
+        <div id="pron-target-english" style="font-size:1.6rem;font-weight:700;line-height:1.3;">Hello, nice to meet you!</div>
+        <div id="pron-target-hint" class="text-muted text-sm mt-8">Hint: HEL-lo, nice to MEET you</div>
+        <div id="pron-target-telugu" class="telugu mt-8">హలో, కలిసినందుకు సంతోషం!</div>
+        <div class="flex justify-center gap-12 mt-16">
+          <button class="btn btn-ghost" style="padding:10px 20px;" onclick="playTargetPhrase()">🔊 Hear it</button>
+          <button class="btn btn-ghost" style="padding:10px 20px;" onclick="nextPronPhrase()">Next →</button>
+        </div>
+      </div>
+
+      <!-- Record & feedback -->
+      <div style="text-align:center;padding:24px 16px;">
+        <button class="mic-btn" id="pron-mic-btn" onclick="togglePronRecording()" style="width:80px;height:80px;font-size:2rem;margin:0 auto;">🎤</button>
+        <div class="text-sm text-muted mt-8" id="pron-status">Tap mic and say the phrase above</div>
+        <div class="telugu-sm mt-8">మైక్ నొక్కి పైన పదం చెప్పండి</div>
+      </div>
+
+      <!-- Score feedback -->
+      <div id="pron-feedback" class="card hidden" style="margin:0 16px 16px;">
+        <div class="flex items-center justify-between" style="margin-bottom:12px;">
+          <div style="font-weight:700;">Your Score</div>
+          <div class="score-pill score-great" id="pron-score">90</div>
+        </div>
+        <div id="pron-what-good" style="font-size:0.9rem;margin-bottom:8px;"></div>
+        <div id="pron-issues" style="font-size:0.85rem;color:var(--accent-saffron);margin-bottom:8px;"></div>
+        <div id="pron-tip" style="font-size:0.85rem;color:var(--text-secondary);font-style:italic;"></div>
+        <div id="pron-encourage" class="telugu mt-8" style="font-size:1rem;color:var(--accent-green);"></div>
+        <button class="btn btn-primary btn-full mt-16" onclick="tryPronAgain()">Try Again 🔄</button>
+      </div>
+
+      <!-- Telugu-specific drills -->
+      <div class="section-header">
+        <div>
+          <div class="section-title" style="font-size:1rem;">Telugu Speaker Drills</div>
+          <div class="section-sub">తెలుగు వారికి కష్టమైన శబ్దాలు</div>
+        </div>
+      </div>
+      <div style="padding:0 16px 16px;display:flex;flex-direction:column;gap:8px;" id="pron-drills">
+        <!-- Populated by JS -->
+      </div>
+    </div><!-- /subpage-pronunciation -->
+
+    <!-- ─── PHRASEBOOK PAGE ───────────────────────── -->
+    <div id="subpage-phrasebook" class="subpage hidden">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Phrasebook</div>
+          <div class="section-sub">పదబంధాల పుస్తకం</div>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div style="padding:0 16px 12px;">
+        <input type="search" id="phrase-search" class="input" placeholder="Search phrases... / తెలుగులో వెతకండి" oninput="filterPhrases(this.value)" />
+      </div>
+
+      <!-- Category tabs -->
+      <div style="display:flex;gap:8px;padding:0 16px 12px;overflow-x:auto;scrollbar-width:none;" id="phrase-tabs">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Phrases list -->
+      <div id="phrases-list" style="padding:0 16px;display:flex;flex-direction:column;gap:8px;">
+        <!-- Populated by JS -->
+      </div>
+    </div><!-- /subpage-phrasebook -->
+
+    <!-- ─── PROGRESS PAGE ─────────────────────────── -->
+    <div id="subpage-progress" class="subpage hidden">
+      <div class="section-header">
+        <div>
+          <div class="section-title">My Progress</div>
+          <div class="section-sub">నా పురోగతి</div>
+        </div>
+        <button class="btn-icon" style="font-size:0.9rem;" onclick="exportBackupData()" title="Backup data">💾</button>
+      </div>
+
+      <!-- Stats row -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px 8px;">
+        <div class="card" style="text-align:center;padding:14px 8px;">
+          <div style="font-size:1.8rem;font-weight:800;color:var(--accent-saffron);" id="stat-streak">0</div>
+          <div class="text-sm text-muted">Day Streak</div>
+          <div class="telugu-sm">వరుస రోజులు</div>
+        </div>
+        <div class="card" style="text-align:center;padding:14px 8px;">
+          <div style="font-size:1.8rem;font-weight:800;color:var(--accent-violet);" id="stat-xp">0</div>
+          <div class="text-sm text-muted">Total XP</div>
+          <div class="telugu-sm">మొత్తం XP</div>
+        </div>
+        <div class="card" style="text-align:center;padding:14px 8px;">
+          <div style="font-size:1.8rem;font-weight:800;color:var(--accent-teal);" id="stat-convos">0</div>
+          <div class="text-sm text-muted">Chats</div>
+          <div class="telugu-sm">సంభాషణలు</div>
+        </div>
+      </div>
+
+      <!-- Level card -->
+      <div class="card" style="margin:8px 16px;">
+        <div class="flex justify-between items-center" style="margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700;font-size:1.1rem;" id="progress-level-name">Beginner</div>
+            <div class="telugu-sm" id="progress-level-telugu">ప్రారంభకుడు</div>
+          </div>
+          <div style="font-size:2rem;" id="progress-level-icon">🌱</div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progress-level-bar" style="width:0%"></div>
+        </div>
+        <div class="flex justify-between text-sm text-muted mt-8">
+          <span id="progress-xp-now">0 XP</span>
+          <span id="progress-xp-next">200 XP to next level</span>
+        </div>
+      </div>
+
+      <!-- Badges -->
+      <div class="section-header">
+        <div>
+          <div class="section-title">Badges</div>
+          <div class="section-sub">బ్యాడ్జ్‌లు</div>
+        </div>
+      </div>
+      <div class="badge-grid" id="badges-grid">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Settings -->
+      <div class="section-header" style="margin-top:16px;">
+        <div class="section-title">Settings</div>
+      </div>
+      <div style="padding:0 16px 32px;display:flex;flex-direction:column;gap:10px;">
+        <button class="card flex items-center gap-12" style="cursor:pointer;text-align:left;border:none;" onclick="changeAvatar()">
+          <span style="font-size:1.3rem;">📸</span>
+          <div>
+            <div style="font-weight:600;">Change Avatar Photo</div>
+            <div class="telugu-sm">ఫోటో మార్చండి</div>
+          </div>
+        </button>
+        <button class="card flex items-center gap-12" style="cursor:pointer;text-align:left;border:none;" onclick="changeApiKeys()">
+          <span style="font-size:1.3rem;">🔑</span>
+          <div>
+            <div style="font-weight:600;">Update API Keys</div>
+            <div class="telugu-sm">API కీలు అప్‌డేట్ చేయండి</div>
+          </div>
+        </button>
+        <button class="card flex items-center gap-12" style="cursor:pointer;text-align:left;border:none;" onclick="exportBackupData()">
+          <span style="font-size:1.3rem;">💾</span>
+          <div>
+            <div style="font-weight:600;">Export Encrypted Backup</div>
+            <div class="telugu-sm">ఎన్‌క్రిప్టెడ్ బ్యాకప్</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Hidden file input for avatar change -->
+      <input type="file" id="change-avatar-input" accept="image/*" class="hidden" onchange="handleAvatarChange(event)" />
+    </div><!-- /subpage-progress -->
+
+    <!-- Bottom nav -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-nav="home" onclick="navigateTo('home')">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Home</span>
+      </button>
+      <button class="nav-btn" data-nav="conversation" onclick="navigateTo('conversation')">
+        <span class="nav-icon">💬</span>
+        <span class="nav-label">Chat</span>
+      </button>
+      <button class="nav-btn" data-nav="lessons" onclick="navigateTo('lessons')">
+        <span class="nav-icon">📚</span>
+        <span class="nav-label">Lessons</span>
+      </button>
+      <button class="nav-btn" data-nav="phrasebook" onclick="navigateTo('phrasebook')">
+        <span class="nav-icon">📖</span>
+        <span class="nav-label">Phrases</span>
+      </button>
+      <button class="nav-btn" data-nav="progress" onclick="navigateTo('progress')">
+        <span class="nav-icon">⭐</span>
+        <span class="nav-label">Progress</span>
+      </button>
+    </nav>
+
+  </div><!-- /page-app -->
+
+</div><!-- /app -->
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
